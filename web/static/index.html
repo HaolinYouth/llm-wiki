@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LLM Wiki 知识库 — 只读工作台</title>
-  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/style.css?v=4" />
 </head>
 <body>
   <!-- 顶部导航栏 -->
@@ -79,14 +79,17 @@
         <span class="qa-badge" id="qa-mode-badge">检测中</span>
       </div>
 
-      <div class="qa-presets">
-        <div class="section-mini-title">跨文档演示问题</div>
+      <details class="qa-presets">
+        <summary class="qa-presets-summary">
+          <span>跨文档演示问题（3）</span>
+          <span class="qa-presets-arrow">▸</span>
+        </summary>
         <div class="preset-list" id="preset-list">
           <button class="preset-btn" data-q="请综述当前知识库涵盖的核心规范与适用范围差异">综述核心规范与适用范围差异</button>
           <button class="preset-btn" data-q="哪些文档之间存在口径张力、冲突或待核对原 PDF 的条款？">排查跨文档冲突与待核对条款</button>
           <button class="preset-btn" data-q="梳理不同类别或流程之间的关联关系与关键约束条件">梳理关键流程与约束关联</button>
         </div>
-      </div>
+      </details>
 
       <div class="qa-messages" id="qa-messages">
         <div class="qa-welcome">
@@ -189,6 +192,6 @@
     <div class="popover-summary" id="popover-summary"></div>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>

@@ -551,6 +551,49 @@ def local_route_pages(question: str, top_k: int = 4) -> List[Tuple[str, int]]:
     return scored[:top_k]
 
 
+TRACE_CATEGORY_LABELS = {
+    "overview": "总览",
+    "sources": "来源",
+    "concepts": "概念",
+    "entities": "实体",
+    "comparisons": "对比",
+    "other": "页面",
+}
+
+
+def build_trace_file_info(rel_path: str) -> Dict[str, Any]:
+    """从内存索引结构化读取页面类型、中文标题与 YAML tags，不依赖翻译。"""
+    clean_p = rel_path.lstrip("/").removeprefix("wiki/")
+    if clean_p == "index.md":
+        return {
+            "path": "wiki/index.md",
+            "wiki_path": None,
+            "category": "index",
+            "category_label": "索引",
+            "title": "全局路由索引",
+            "tags": [],
+        }
+    page = wiki_index.pages.get(clean_p)
+    if page:
+        cat = page["category"]
+        return {
+            "path": f"wiki/{clean_p}",
+            "wiki_path": clean_p,
+            "category": cat,
+            "category_label": TRACE_CATEGORY_LABELS.get(cat, "页面"),
+            "title": page["title"],
+            "tags": page["tags"],
+        }
+    return {
+        "path": f"wiki/{clean_p}",
+        "wiki_path": None,
+        "category": "other",
+        "category_label": "文件",
+        "title": clean_p,
+        "tags": [],
+    }
+
+
 @app.post("/api/ask")
 def ask_wiki(req: AskRequest) -> Dict[str, Any]:
     question = req.question.strip()
@@ -566,7 +609,7 @@ def ask_wiki(req: AskRequest) -> Dict[str, Any]:
     trace.append({
         "step": 1,
         "label": "读取全局路由索引 wiki/index.md",
-        "files": ["wiki/index.md"],
+        "files": [build_trace_file_info("index.md")],
         "detail": f"共扫描 {len(wiki_index.pages)} 个已编译 Wiki 页面",
     })
 
@@ -577,7 +620,7 @@ def ask_wiki(req: AskRequest) -> Dict[str, Any]:
         trace.append({
             "step": 2,
             "label": f"本地路由命中 {len(hit_paths)} 个 Wiki 页面（离线模式）",
-            "files": [f"wiki/{p}" for p in hit_paths],
+            "files": [build_trace_file_info(p) for p in hit_paths],
             "detail": "未检测到 DEEPSEEK_API_KEY，已自动切换为纯离线关键词路由预览",
         })
 
@@ -624,7 +667,7 @@ def ask_wiki(req: AskRequest) -> Dict[str, Any]:
         trace.append({
             "step": 2,
             "label": f"路由命中 {len(selected_paths)} 个 Wiki 页面",
-            "files": [f"wiki/{p}" for p in selected_paths],
+            "files": [build_trace_file_info(p) for p in selected_paths],
             "detail": route_reason,
         })
 
@@ -651,7 +694,7 @@ def ask_wiki(req: AskRequest) -> Dict[str, Any]:
         trace.append({
             "step": 3,
             "label": "综合生成可溯源回答（只读，不回写知识库）",
-            "files": [f"wiki/{p}" for p in selected_paths],
+            "files": [build_trace_file_info(p) for p in selected_paths],
             "detail": f"模型：{DEEPSEEK_MODEL}",
         })
 

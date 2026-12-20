@@ -544,6 +544,22 @@ async function submitQuestion(questionText) {
       return;
     }
 
+    const renderTraceFile = (f) => {
+      if (typeof f === "string") {
+        return `<span class="trace-file-tag">${escapeHtml(f)}</span>`;
+      }
+      const cat = f.category || "other";
+      const catLabel = f.category_label || "页面";
+      const title = f.title || f.path || "";
+      const tagsHint = Array.isArray(f.tags) && f.tags.length ? `｜标签：${f.tags.join("、")}` : "";
+      const tooltip = `${f.path || ""}${tagsHint}`;
+      const inner = `<span class="trace-cat trace-cat-${escapeHtml(cat)}">${escapeHtml(catLabel)}</span><span class="trace-title">${escapeHtml(title)}</span>`;
+      if (f.wiki_path) {
+        return `<button type="button" class="trace-file-tag trace-file-link" data-wiki-path="${escapeHtml(f.wiki_path)}" title="${escapeHtml(tooltip)}">${inner}</button>`;
+      }
+      return `<span class="trace-file-tag" title="${escapeHtml(tooltip)}">${inner}</span>`;
+    };
+
     const traceStepsHtml = (data.trace || [])
       .map(
         (st) => `
@@ -551,7 +567,7 @@ async function submitQuestion(questionText) {
           <div class="trace-step-head">步骤 ${st.step}：${escapeHtml(st.label)}</div>
           <div>${escapeHtml(st.detail || "")}</div>
           <div class="trace-files">
-            ${(st.files || []).map((f) => `<span class="trace-file-tag">${escapeHtml(f)}</span>`).join("")}
+            ${(st.files || []).map(renderTraceFile).join("")}
           </div>
         </div>`
       )

@@ -384,9 +384,12 @@ body {
   flex-shrink: 0;
 }
 
-/* 中栏：正文阅读区 */
+/* 右栏：正文阅读区（与问答面板互换位置，保持原三栏比例） */
 .reader-pane {
+  grid-column: 3;
+  grid-row: 1;
   background: var(--bg-canvas);
+  border-left: 1px solid var(--border);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -395,7 +398,7 @@ body {
 .reader-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 28px 38px 64px;
+  padding: 20px 18px 48px;
 }
 
 .welcome-empty {
@@ -737,10 +740,11 @@ body {
   padding: 6px 0;
 }
 
-/* 右栏：问答面板 */
+/* 中栏：问答面板（与正文阅读区互换位置，保持原三栏比例） */
 .sidebar-right {
+  grid-column: 2;
+  grid-row: 1;
   background: var(--bg-surface);
-  border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -784,15 +788,45 @@ body {
 }
 
 .qa-presets {
-  padding: 11px 16px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--border);
   background: var(--bg-canvas);
+}
+
+.qa-presets-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.qa-presets-summary::-webkit-details-marker {
+  display: none;
+}
+
+.qa-presets-summary:hover {
+  color: var(--brand);
+}
+
+.qa-presets-arrow {
+  font-size: 11px;
+  transition: transform 0.15s ease;
+}
+
+.qa-presets[open] .qa-presets-arrow {
+  transform: rotate(90deg);
 }
 
 .preset-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-top: 8px;
 }
 
 .preset-btn {
@@ -901,12 +935,49 @@ body {
 }
 
 .trace-file-tag {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.4;
   background: var(--bg-subtle);
   color: var(--brand);
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 2px 7px 2px 4px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  text-align: left;
+}
+
+.trace-file-link {
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.trace-file-link:hover {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
+.trace-cat {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  color: #ffffff;
+  background: #64748b;
+}
+
+.trace-cat-entities { background: #4f46e5; }
+.trace-cat-concepts { background: #0f766e; }
+.trace-cat-sources { background: #1e3a5f; }
+.trace-cat-comparisons { background: #b45309; }
+.trace-cat-overview { background: #475569; }
+.trace-cat-index { background: #64748b; }
+
+.trace-title {
+  word-break: break-word;
 }
 
 .msg-bot-body p { margin: 6px 0; }

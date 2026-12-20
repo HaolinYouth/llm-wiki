@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Wiki 知识库 — 只读工作台</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark">W</div>
+      <div class="brand-text">
+        <span class="brand-title">LLM Wiki 知识库</span>
+        <span class="brand-sub" id="root-name-label">加载中…</span>
+      </div>
+    </div>
+
+    <nav class="view-tabs" role="tablist">
+      <button class="view-tab active" data-view="reader" role="tab">文档阅读</button>
+      <button class="view-tab" data-view="graph" role="tab">知识关系图</button>
+      <button class="view-tab" data-view="logs" role="tab">构建日志</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="status-pill" id="stats-pill">0 篇 Wiki · 只读</span>
+      <button class="btn-ghost" id="btn-refresh" title="后台更新知识库后点击同步">↻ 刷新索引</button>
+    </div>
+  </header>
+
+  <!-- 视图 1：三栏文档阅读工作台 -->
+  <main class="workspace" id="view-reader">
+    <!-- 左栏：结构化知识导航 -->
+    <aside class="sidebar-left">
+      <div class="sidebar-search">
+        <input type="text" id="search-input" placeholder="筛选标题、slug 或摘要…" autocomplete="off" />
+      </div>
+
+      <div class="tag-filter-wrap" id="tag-filter-wrap">
+        <div class="section-mini-title">标签筛选 <button class="link-reset hidden" id="btn-clear-tags">清空</button></div>
+        <div class="tag-pills" id="tag-pills"></div>
+      </div>
+
+      <div class="nav-tree" id="nav-tree">
+        <div class="empty-hint">正在扫描知识库目录…</div>
+      </div>
+    </aside>
+
+    <!-- 中栏：Wiki 正文 + 反向链接 -->
+    <section class="reader-pane" id="reader-pane">
+      <div class="reader-scroll" id="reader-scroll">
+        <div class="welcome-empty" id="reader-empty">
+          <div class="welcome-icon">W</div>
+          <h2>LLM Wiki 结构化知识工作台</h2>
+          <p>请从左侧目录选择任意页面开始阅读，或点击顶部切换「知识关系图」与「构建日志」。</p>
+        </div>
+
+        <article class="doc-container hidden" id="doc-container">
+          <!-- 元数据头部卡片 -->
+          <div class="meta-card" id="doc-meta"></div>
+
+          <!-- 增强型 Markdown 正文 -->
+          <div class="md-body" id="doc-body"></div>
+
+          <!-- 页底关联区：反向链接与出链 -->
+          <div class="links-footer" id="doc-links-footer"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 右栏：带检索轨迹的只读问答面板 -->
+    <aside class="sidebar-right">
+      <div class="qa-header">
+        <div>
+          <div class="qa-title">只读溯源问答</div>
+          <div class="qa-subtitle" id="qa-mode-label">两步路由 · 轨迹透明 · 不回写库</div>
+        </div>
+        <span class="qa-badge" id="qa-mode-badge">检测中</span>
+      </div>
+
+      <div class="qa-presets">
+        <div class="section-mini-title">跨文档演示问题</div>
+        <div class="preset-list" id="preset-list">
+          <button class="preset-btn" data-q="请综述当前知识库涵盖的核心规范与适用范围差异">综述核心规范与适用范围差异</button>
+          <button class="preset-btn" data-q="哪些文档之间存在口径张力、冲突或待核对原 PDF 的条款？">排查跨文档冲突与待核对条款</button>
+          <button class="preset-btn" data-q="梳理不同类别或流程之间的关联关系与关键约束条件">梳理关键流程与约束关联</button>
+        </div>
+      </div>
+
+      <div class="qa-messages" id="qa-messages">
+        <div class="qa-welcome">
+          提问后将展示完整的 <strong>检索轨迹条（Trace Bar）</strong>：先读 <code>wiki/index.md</code> 路由，再汇总关联页面并附可点击溯源链接。
+        </div>
+      </div>
+
+      <form class="qa-form" id="qa-form">
+        <textarea id="qa-input" rows="2" placeholder="输入问题（Enter 发送，Shift+Enter 换行）…"></textarea>
+        <button type="submit" class="btn-primary" id="qa-submit">发送</button>
+      </form>
+    </aside>
+  </main>
+
+  <!-- 视图 2：知识关系图（纯离线 Canvas 力导向图） -->
+  <section class="full-view hidden" id="view-graph">
+    <div class="graph-toolbar">
+      <div class="graph-legend">
+        <span class="legend-item"><i class="dot dot-overview"></i>总览</span>
+        <span class="legend-item"><i class="dot dot-sources"></i>来源摘要</span>
+        <span class="legend-item"><i class="dot dot-concepts"></i>概念/规则</span>
+        <span class="legend-item"><i class="dot dot-entities"></i>实体</span>
+        <span class="legend-item"><i class="dot dot-comparisons"></i>跨文档对比</span>
+      </div>
+      <div class="graph-actions">
+        <span class="graph-hint">滚轮缩放 · 拖拽移动 · 单击高亮 1 跳邻居 · 双击阅读正文</span>
+        <button class="btn-ghost" id="btn-graph-reset">重置视图</button>
+      </div>
+    </div>
+    <div class="graph-stage">
+      <canvas id="graph-canvas"></canvas>
+      <div class="graph-inspector hidden" id="graph-inspector">
+        <div class="inspector-type" id="ins-type"></div>
+        <h3 class="inspector-title" id="ins-title"></h3>
+        <p class="inspector-summary" id="ins-summary"></p>
+        <div class="inspector-tags" id="ins-tags"></div>
+        <div class="inspector-stats" id="ins-stats"></div>
+        <button class="btn-primary btn-full" id="ins-open-btn">打开正文阅读 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图 3：构建日志时间线 -->
+  <section class="full-view hidden" id="view-logs">
+    <div class="logs-wrap">
+      <div class="logs-header">
+        <div>
+          <h2>知识库构建与审计日志（<code>wiki/log.md</code>）</h2>
+          <p>按时间倒序记录每一次摄入（ingest）、查询归档（query）、健康体检（lint）与子 Agent 核验。</p>
+        </div>
+        <div class="log-filters" id="log-filters">
+          <button class="filter-chip active" data-action="all">全部</button>
+          <button class="filter-chip" data-action="ingest">ingest</button>
+          <button class="filter-chip" data-action="query">query</button>
+          <button class="filter-chip" data-action="lint">lint</button>
+          <button class="filter-chip" data-action="setup">setup</button>
+        </div>
+      </div>
+      <div class="timeline" id="log-timeline"></div>
+    </div>
+  </section>
+
+  <!-- 侧滑溯源抽屉（默认原 PDF 跳页预览 + parsed 文本双标签） -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="source-drawer hidden" id="source-drawer" aria-label="原文溯源抽屉">
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <span class="drawer-badge">原文溯源</span>
+        <h3 id="drawer-filename">文档名称</h3>
+        <span class="drawer-page-tag" id="drawer-page-tag"></span>
+      </div>
+      <div class="drawer-header-actions">
+        <a class="btn-ghost hidden" id="drawer-open-raw" target="_blank" rel="noopener">新窗口打开 PDF ↗</a>
+        <button class="btn-icon" id="drawer-close" title="关闭">✕</button>
+      </div>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-dtab="pdf">原件 PDF 精准定位</button>
+      <button class="drawer-tab" data-dtab="parsed">parsed 解析文本</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-panel" id="drawer-panel-pdf">
+        <iframe id="pdf-iframe" class="pdf-iframe" title="原件 PDF 预览"></iframe>
+        <div class="drawer-empty hidden" id="pdf-missing-hint">
+          未在 <code>raw/</code> 目录中找到对应的原始 PDF 文件，请切换至「parsed 解析文本」查看。
+        </div>
+      </div>
+      <div class="drawer-panel hidden" id="drawer-panel-parsed">
+        <div class="parsed-meta" id="parsed-meta"></div>
+        <pre class="parsed-text" id="parsed-text"></pre>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 站内链接悬停摘要浮层 -->
+  <div class="link-popover hidden" id="link-popover">
+    <div class="popover-title" id="popover-title"></div>
+    <div class="popover-summary" id="popover-summary"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

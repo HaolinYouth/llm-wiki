@@ -21,3 +21,65 @@
 - 重跑：parsed/paper-publication-rules.md 不带 -f/-l 全量重新提取（pdftotext 4.00 -layout -enc UTF-8，共 4 页），补齐 `<!-- page 4 -->`
 - 更新：sources/paper-publication-rules.md；concepts/paper-publication-requirement.md；overview.md；index.md；CLAUDE.md（新增解析前确认实际总页数的规则）
 - 备注：修正此前「PDF 共 3 页、其他学科要求未载」的错误内容；历史记录保留不改（日志只追加）
+
+## [2026-12-18] setup | 精简 CLAUDE.md 的 PDF 解析规则
+- 更新：CLAUDE.md（第 6 节移除 PDF 工具、分页批次、页数探测等实现细节，仅保留 parsed 契约、复用/核对与存疑标注；第 9 节 ingest 步骤同步简化）
+- 备注：PDF 解析作为实现细节，不在 schema 中展开，schema 聚焦 wiki 构建
+
+## [2026-12-18] ingest | 2024年计算机科学与技术学术型研究生（理工类）培养方案(全日制)
+- 解析：新建 parsed/2024-cs-academic.md（pdftotext 4.00 -layout -enc UTF-8，共 7 页）
+- 新建：sources/2024-cs-academic.md；entities/cs-academic-master.md；concepts/graduate-training-program.md
+- 更新：entities/academic-master.md；index.md；overview.md
+- 备注：第3–6页课程设置表在解析稿中行列错位，逐门课程行未录入正文，已在来源页与概念页标注【待核对原 PDF】；课程类别最低学分与总学分数值经对照原 PDF 确认
+
+## [2026-12-18] ingest | 2024年电子信息专业学位研究生（工程类）培养方案(全日制)
+- 解析：新建 parsed/2024-electronic-information-professional.md（pdftotext 4.00 -layout -enc UTF-8，共 22 页）
+- 新建：sources/2024-electronic-information-professional.md；entities/electronic-information.md；entities/professional-master.md
+- 更新：concepts/graduate-training-program.md；entities/academic-master.md；concepts/paper-publication-requirement.md；index.md；overview.md
+- 备注：第4–20页课程设置表在解析稿中行列错位，逐门课程行未录入正文，已在来源页标注【待核对原 PDF】；课程类别最低学分与总学分数值经对照原 PDF 确认；第22页为空白页
+
+## [2026-12-18] lint | 批次1审核（2024年培养方案）
+- 核对：两份 2024 年培养方案的关键事实（学制、学分、领域代码、培养环节、页码与条款号）逐条与 raw/ 及 parsed/ 核对；parsed/2024-cs-academic.md（7 页）与 parsed/2024-electronic-information-professional.md（22 页）正文与 pdftotext -layout -enc UTF-8 输出逐页一致（仅页标记前加分隔空行），页码标记从 1 连续；raw/ 未改动
+- 发现：sources/2024-cs-academic.md 适用对象引用页码（第1–2页）未覆盖本硕博贯通内容（见第6页）；核心要点缺少「一、学科简介与研究方向」的学科简介；培养目标将仅硕士目标包含的「具有良好的科研道德和敬业精神」与两类目标合并表述
+- 发现：concepts/graduate-training-program.md 将两份方案表述为「2024 年发布」，与来源页「发布/施行日期：原文未载」不一致；概念页、cs-academic-master.md、electronic-information.md 与 overview.md 对课程表错位仅作描述，未使用【待核对原 PDF】标注
+- 发现：sources/2024-electronic-information-professional.md 适用对象引用页码（第1–4页）偏宽，相关表述实际见第1、3页
+- 修复：sources/2024-cs-academic.md 补充学科简介、按原文区分硕士/博士培养目标并更正适用对象页码；entities/cs-academic-master.md 补充学科简介；concepts/graduate-training-program.md 更正「发布」表述并在待核对事项补充【待核对原 PDF】标注；entities/cs-academic-master.md、entities/electronic-information.md、concepts/graduate-training-program.md、overview.md 统一补全【待核对原 PDF】标注；sources/2024-electronic-information-professional.md 更正适用对象页码；index.md 同步更新 2024-cs-academic 摘要
+- 核对通过：index.md 总页数 10 与内容页面数一致；全部内容页 frontmatter 5 字段顺序及取值、title 与 H1 一致、type 与目录匹配、tags 非空、updated 一致、sources 与 raw/ 文件名逐字一致；相对链接均有效、无孤儿页；log.md 两份 ingest 条目齐全
+- 备注：课程设置表逐门课程行列对应关系仍待核对原 PDF（parsed 表格错位），保留【待核对原 PDF】标注；本条目为审核追加
+
+## [2026-12-18] ingest | 北京理工大学关于硕士学位论文或实践成果匿名评阅的规定
+- 解析：新建 parsed/anonymous-review-rules.md（pdftotext 4.00 -layout -enc UTF-8，共 4 页）
+- 新建：sources/anonymous-review-rules.md；concepts/anonymous-review.md
+- 更新：entities/academic-master.md；entities/professional-master.md；index.md；overview.md
+- 备注：校学位[2024]12 号，2024-12-17 印发，废止校学位[2017]07 号；文本清晰，无待核对项
+
+## [2026-12-18] ingest | 北京理工大学学位授予工作细则
+- 解析：新建 parsed/degree-conferral-rules.md（pdftotext 4.00 -layout -enc UTF-8，共 18 页）
+- 新建：sources/degree-conferral-rules.md；concepts/degree-conferral.md；concepts/thesis-defense.md；concepts/degree-review-exceptions.md；entities/degree-evaluation-committee.md
+- 更新：concepts/anonymous-review.md；sources/anonymous-review-rules.md；concepts/graduate-training-program.md；entities/academic-master.md；entities/professional-master.md；index.md；overview.md
+- 备注：校学位[2024]10 号，2024-12-17 印发，2025-01-01 施行，废止校学位[2021]05 号；含附件《学位审核异常情况的处理办法》；文本清晰，无待核对项
+
+## [2026-12-18] lint | 批次2审核（匿名评阅规定、学位授予工作细则）
+- 核对：逐条核对两份来源的关键事实（文号、日期、分数段、评阅结果组合、出席与通过比例、缓授期限、复核时限、条款号与页码）与 `raw/` 及 `parsed/`；`parsed/anonymous-review-rules.md`（4 页）、`parsed/degree-conferral-rules.md`（18 页）正文与 `pdftotext -layout -enc UTF-8` 输出逐页一致，页码标记从 1 连续；`raw/` 未改动
+- 发现：`entities/academic-master.md`「关联页面」出现重复的「实体」行（批次2更新遗留）
+- 发现：`sources/degree-conferral-rules.md` 多条核心要点引用未含 `raw/<文件名>`（第五条、第六条、第九至十二、十五至十八、二十一至二十五条），不符 §5.2；且部分关键信息缺失或过简（继续教育学士要求与辅修学位条款、评阅人资格与评语要求、答辩委员审阅/提问/投票义务、学位授予程序第6步的上报与汇报、第二十一条第二款）
+- 发现：`concepts/degree-review-exceptions.md` 缓授两种情形缺「需要明确缓授时间/期限」及第二种「重新申请评阅、答辩一次」，「缓授最长期限内评阅和申请学位不通过，则学位申请终止」未限定于第二种情形
+- 发现：`concepts/degree-conferral.md`、`concepts/thesis-defense.md`、`entities/degree-evaluation-committee.md` 对第五条、第六条、第十条、第十六条、第十七条部分细节过简，且「三分之二或以上」的适用层级表述不精确；`overview.md`「引用但原文未收录」将校学位[2024]11 号文件的完整题名与文号混入《北京理工大学学位授予工作细则》原文引用
+- 修复：删除 `academic-master.md` 重复行；`sources/degree-conferral-rules.md` 补全全部引用及上述关键细节；`concepts/degree-conferral.md`、`concepts/thesis-defense.md`、`concepts/degree-review-exceptions.md` 补充条款细节并更正出席比例与缓授期限/一次申请等表述；`entities/degree-evaluation-committee.md` 更正引用页码范围与表述；`overview.md` 更正被引文件题名/文号表述；`index.md` 同步更新 `academic-master`、`professional-master` 摘要
+- 核对通过：17 个内容页 frontmatter 5 字段顺序及取值、title 与 H1 一致、type 与目录匹配、tags 非空、updated 一致、sources 与 `raw/` 文件名逐字一致；相对链接无死链、无孤儿页，16 个内容页互相可达；`index.md` 总页数 17 与内容页数一致；`log.md` 两条 ingest 条目齐全；`parsed/` 头部元数据与 `raw/` 文件名一致；`raw/` 未改动
+- 备注：保留原有培养方案【待核对原 PDF】标注；本次审核未新增无法判断事项
+
+## [2026-12-18] ingest | 北京理工大学研究生学位论文答辩细则
+- 解析：新建 parsed/thesis-defense-rules.md（pdftotext 4.00 -layout -enc UTF-8，共 6 页）
+- 新建：sources/thesis-defense-rules.md
+- 更新：concepts/thesis-defense.md；entities/degree-evaluation-committee.md；entities/academic-master.md；entities/professional-master.md；sources/degree-conferral-rules.md；index.md；overview.md
+- 备注：研【2025】037 号，北京理工大学研究生院 2025-03-28 发布；与校学位[2024]10 号答辩规定一致，未发现冲突；新增【待核对原 PDF】一项：全文称「学位论文答辩」，未写明「实践成果答辩」是否参照本细则执行
+
+## [2026-12-18] lint | 批次3审核（学位论文答辩细则）
+- 核对：逐条核对答辩细则关键事实（文号、发布机构与日期、制定依据、答辩申请前提、答辩委员会组成与调整、答辩委员/秘书职责、申请人要求、11 项答辩程序与时长、答辩决议、答辩结果及处理办法、其他与解释权）与 `raw/` 及 `parsed/`；`parsed/thesis-defense-rules.md`（6 页）正文与 `pdftotext -layout -enc UTF-8` 输出逐页一致，页码标记从 1 连续；`raw/` 未改动
+- 发现：`sources/thesis-defense-rules.md` 核心要点「答辩委员会组成」「申请人要求」「答辩结果及其处理办法」三条中的多处页码/条款引用缺少 `raw/<文件名>`（仅写「第N页」），不符 §5.2
+- 发现：`concepts/thesis-defense.md` 将答辩细则「答辩委员会设秘书一位，应为本校教职人员，没有表决权」置于「硕士学位论文或实践成果答辩」节内，博士节未体现该要求（答辩细则原文为「以上各类答辩委员会」共同规定）；答辩细则关于委员临时因紧急事项不能参加答辩会及调整人数不超过二位的规定亦未在概念页体现
+- 发现：`sources/degree-conferral-rules.md`、`concepts/degree-conferral.md` 将校学位[2024]10 号原文「二次学位答辩」简写为「二次答辩」，与答辩细则中特定硕士通过答辩后由学院统一组织的「二次答辩」易混淆；`sources/thesis-defense-rules.md` 比较段落同样简写
+- 修复：`sources/thesis-defense-rules.md` 上述三条引用补全 `raw/北京理工大学研究生学位论文答辩细则.pdf`；「矛盾与待核对事项」将校10号「二次答辩」更正为「二次学位答辩」，并补充与校10号的非冲突表述差异（秘书须为本校教职人员、建议授予硕士条件「本单位」/「本校」、「二次答辩」/「二次学位答辩」）；`concepts/thesis-defense.md` 新增「答辩细则共同规定」节（答辩委员会组成依据与分委员会调整权、委员紧急事项改期与调整人数上限、秘书须为本校教职人员且无表决权），硕士节移除秘书条款，博士节「相同规定」改为「基本一致的规定」；`sources/degree-conferral-rules.md`、`concepts/degree-conferral.md` 将相关「二次答辩」改为「二次学位答辩」；`overview.md` 补充差异说明；`index.md` 同步 `thesis-defense` 摘要
+- 核对通过：18 个内容页 frontmatter 5 字段顺序及取值、title 与 H1 一致、type 与目录匹配、tags 非空、updated 一致、sources 与 `raw/` 文件名逐字一致；相对链接无死链、无孤儿页；`index.md` 总页数 18 与内容页数一致；`log.md` 本批 ingest 条目齐全；`parsed/` 头部元数据与 `raw/` 文件名一致；`raw/` 未改动
+- 备注：既有【待核对原 PDF】（答辩细则未写明「实践成果答辩」是否参照执行）及培养方案课程表错位标注保留；本次审核未新增无法判断事项
